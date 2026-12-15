@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><meta name="description" content="Generate strong, random passwords locally in your browser using the Web Crypto API.">
+<title>VaultKey — Secure Password Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#0c1422;--line:#263449;--muted:#93a4ba;--text:#edf4ff;--blue:#69a7ff;--cyan:#5eead4;--green:#4ade80}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#19345b 0%,transparent 50%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:38px 18px 56px}
+main{width:min(760px,100%)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}.mark{width:42px;height:42px;border:1px solid #41648e;background:#142b49;border-radius:13px;display:grid;place-items:center;color:var(--cyan);font-size:21px}.brand strong{font-size:17px;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:12px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;letter-spacing:-.04em;margin:0 0 10px}.intro{color:var(--muted);margin:0 0 27px}.card{background:linear-gradient(145deg,rgba(20,31,49,.97),rgba(13,21,35,.98));border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 24px 80px #0005}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}.output{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid #31445e;border-radius:13px;padding:15px 14px}.password{font:600 clamp(15px,3vw,20px)/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;flex:1;min-width:0;color:#e8f3ff;letter-spacing:.025em}.iconbtn{border:1px solid #354c68;background:#17263a;color:var(--text);border-radius:10px;padding:10px 12px;cursor:pointer}.iconbtn:hover,.btn:hover{filter:brightness(1.15)}.strengthrow{display:flex;align-items:center;justify-content:space-between;margin:13px 0 24px;color:var(--muted);font-size:12px}.bars{display:flex;gap:4px;width:104px}.bars i{height:5px;border-radius:5px;background:#344256;flex:1}.bars i.on{background:var(--green)}.section{border-top:1px solid var(--line);padding-top:21px;margin-top:18px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sectionhead label{font-weight:650}.lengthval{font:700 15px ui-monospace,monospace;color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}.rangeends{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px}.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 20px}.check{display:flex;align-items:center;gap:10px;color:#d4deec;cursor:pointer}.check input{width:17px;height:17px;accent-color:var(--blue)}.selectrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;color:#d4deec}.selectrow select{background:#0b1422;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px}.actions{display:flex;gap:10px;margin-top:24px}.btn{border:0;border-radius:11px;padding:13px 18px;font-weight:700;cursor:pointer}.primary{background:linear-gradient(100deg,#4d8ff2,#55c9d5);color:#071322;flex:1}.secondary{background:#1b2b42;color:var(--text);border:1px solid #344964}.batch{margin-top:22px}.batchitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#0c1422;border-radius:10px;padding:10px 12px;margin-top:8px}.batchitem code{flex:1;overflow-wrap:anywhere;color:#dceaff;font-size:13px}.batchitem button{background:transparent;border:0;color:var(--blue);cursor:pointer;font-weight:650}.note{font-size:12px;color:var(--muted);margin:20px 2px 0;display:flex;gap:8px}.note b{color:var(--cyan)}footer{text-align:center;color:#718198;font-size:11px;margin-top:22px}
+@media(max-width:520px){body{padding:25px 13px}.card{padding:18px}.options{gap:13px 8px}.actions{flex-direction:column}.secondary{width:100%}.brand{margin-bottom:26px}}
+</style>
+</head>
+<body><main>
+<header class="brand"><div class="mark" aria-hidden="true">⌑</div><div><strong>VAULTKEY</strong><small>PERSONAL SECURITY TOOLKIT</small></div></header>
+<h1>Strong passwords.<br>Zero guesswork.</h1><p class="intro">Create high-entropy passwords in seconds. Everything happens locally in your browser.</p>
+<section class="card" aria-label="Password generator">
+<div class="eyebrow">Your generated password</div>
+<div class="output"><div class="password" id="password" aria-live="polite">Click Generate to begin</div><button class="iconbtn" id="copy" type="button" aria-label="Copy password" title="Copy password">⧉</button></div>
+<div class="strengthrow"><span id="strengthText">Waiting for generation</span><span class="bars" aria-label="Password strength"><i></i><i></i><i></i><i></i></span></div>
+<div class="section">
+<div class="sectionhead"><label for="length">Password length</label><span class="lengthval" id="lengthValue">20</span></div>
+<input id="length" type="range" min="8" max="64" value="20"><div class="rangeends"><span>8 characters</span><span>64 characters</span></div>
+</div>
+<div class="section">
+<div class="eyebrow">Character sets</div>
+<div class="options">
+<label class="check"><input type="checkbox" id="upper" checked> Uppercase (A–Z)</label>
+<label class="check"><input type="checkbox" id="lower" checked> Lowercase (a–z)</label>
+<label class="check"><input type="checkbox" id="numbers" checked> Numbers (0–9)</label>
+<label class="check"><input type="checkbox" id="symbols" checked> Symbols (!@#…)</label>
+<label class="check"><input type="checkbox" id="exclude"> Exclude similar (i, l, 1, L, o, 0)</label>
+</div>
+<div class="selectrow"><label for="count">Generate multiple</label><select id="count"><option value="1">1 password</option><option value="3">3 passwords</option><option value="5">5 passwords</option></select></div>
+</div>
+<div class="actions"><button class="btn primary" id="generate" type="button">↻ &nbsp; Generate password</button><button class="btn secondary" id="copyAll" type="button">Copy all</button></div>
+<div class="batch" id="batch" hidden><div class="eyebrow">Generated passwords</div><div id="batchList"></div></div>
+</section>
+<p class="note"><b>✓ Private by design</b><span>Uses the browser's Web Crypto API. Passwords are never transmitted, logged, or saved by this tool. Avoid generating passwords on shared or compromised devices.</span></p>
+<footer>VAULTKEY · Client-side generation · No account required</footer>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const sets = {upper:"ABCDEFGHJKLMNPQRSTUVWXYZ",lower:"abcdefghijkmnopqrstuvwxyz",numbers:"23456789",symbols:"!@#$%^&*()-_=+[]{};:,.?/"}; 
+ const similar = "iIlL1oO0";
+ let latest = [];
+ function randomInt(max) {
+   if (!Number.isSafeInteger(max) || max < 1 || max > 256) throw new Error("Invalid random range");
+   const limit = Math.floor(256 / max) * max;
+   const bytes = new Uint8Array(1);
+   do { crypto.getRandomValues(bytes); } while (bytes[0] >= limit);
+   return bytes[0] % max;
+ }
+ function pick(chars) { return chars[randomInt(chars.length)]; }
+ function shuffle(arr) {
+   for (let i=arr.length-1;i>0;i--) { const j=randomInt(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+   return arr;
+ }
+ function generateOne() {
+   const length = Number($("length").value);
+   const chosen = Object.keys(sets).filter(k => $(k).checked);
+   if (!chosen.length) throw new Error("Select at least one character set.");
+   let pools = chosen.map(k => sets[k]);
+   if ($("exclude").checked) pools = pools.map(p => [...p].filter(c => !similar.includes(c)).join(""));
+   if (pools.some(p => !p.length)) throw new Error("The selected character options leave an empty character set.");
+   if (length < pools.length) throw new Error("Password length must be at least the number of selected character sets.");
+   const all = pools.join("");
+   const chars = pools.map(pick);
+   while (chars.length < length) chars.push(pick(all));
+   return shuffle(chars).join("");
+ }
+ function score(pw) {
+   const pool = (/[A-Z]/.test(pw)?26:0)+(/[a-z]/.test(pw)?26:0)+(/[0-9]/.test(pw)?10:0)+(/[^A-Za-z0-9]/.test(pw)?32:0);
+   const bits = pw.length * Math.log2(Math.max(pool,1));
+   return bits < 45 ? ["Weak",1] : bits < 70 ? ["Fair",2] : bits < 100 ? ["Strong",3] : ["Excellent",4];
+ }
+ function showStrength(pw) {
+   const [label,n]=score(pw); $("strengthText").textContent=label+" · estimated "+Math.round(pw.length*Math.log2((/[A-Z]/.test(pw)?26:0)+(/[a-z]/.test(pw)?26:0)+(/[0-9]/.test(pw)?10:0)+(/[^A-Za-z0-9]/.test(pw)?32:0)))+" bits";
+   document.querySelectorAll(".bars i").forEach((el,i)=>el.classList.toggle("on",i<n));
+ }
+ function render() {
+   try {
+     latest=Array.from({length:Number($("count").value)},generateOne);
+     $("password").textContent=latest[0]; showStrength(latest[0]);
+     $("batch").hidden=latest.length===1;
+     $("batchList").replaceChildren();
+     latest.forEach((pw,i)=>{
+       const row=document.createElement("div"); row.className="batchitem";
+       const code=document.createElement("code"); code.textContent=pw;
+       const btn=document.createElement("button"); btn.type="button"; btn.textContent="Copy";
+       btn.addEventListener("click",()=>copyText(pw,btn)); row.append(code,btn); $("batchList").append(row);
+     });
+   } catch(e) { $("strengthText").textContent=e.message; $("password").textContent="—"; latest=[]; }
+ }
+ async function copyText(value,button) {
+   try { await navigator.clipboard.writeText(value); const old=button.textContent; button.textContent="Copied"; setTimeout(()=>button.textContent=old,1200); }
+   catch { $("strengthText").textContent="Clipboard unavailable — select and copy manually."; }
+ }
+ $("length").addEventListener("input",()=>{$("lengthValue").textContent=$("length").value;});
+ $("generate").addEventListener("click",render);
+ $("copy").addEventListener("click",()=>latest[0]&&copyText(latest[0],$("copy")));
+ $("copyAll").addEventListener("click",()=>latest.length&&copyText(latest.join("\n"),$("copyAll")));
+ render();
+})();
+</script></body></html>
