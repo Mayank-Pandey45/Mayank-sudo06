@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d18" />
+  <meta name="description" content="Movie Hit or Flop Analysis — estimate box-office performance from budget, collection, genre and audience rating." />
+  <title>ReelMetric — Movie Hit or Flop Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ReelMetric home"><span class="brand-mark">R</span><span>REEL<span class="brand-muted">METRIC</span></span></a>
+    <div class="top-meta"><span class="live-dot"></span> BOX OFFICE LAB <span class="top-divider">/</span> ANALYSIS TOOL</div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span class="eyebrow-line"></span> CINEMA • DATA • INSIGHT</div>
+      <h1>Will it be a <span>Hit</span><br>or a Flop?</h1>
+      <p class="hero-copy">Put the numbers in. Get a clear box-office performance estimate with the math behind it.</p>
+      <div class="hero-tags"><span>01 / INPUT</span><span>02 / ANALYSE</span><span>03 / VERDICT</span></div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel input-panel">
+        <div class="panel-heading">
+          <div><div class="section-kicker">MOVIE DETAILS</div><h2>Enter the numbers</h2></div>
+          <span class="step-badge">01</span>
+        </div>
+        <form id="analysis-form">
+          <label class="field full"><span>Movie name</span><input id="movie-name" type="text" maxlength="70" placeholder="e.g. The Last Horizon" required /></label>
+          <div class="field-grid">
+            <label class="field"><span>Production budget <small>(₹ crore)</small></span><div class="input-wrap"><input id="budget" type="number" min="0.1" step="0.1" placeholder="120" required /><b>₹ Cr</b></div></label>
+            <label class="field"><span>Worldwide collection <small>(₹ crore)</small></span><div class="input-wrap"><input id="collection" type="number" min="0" step="0.1" placeholder="280" required /><b>₹ Cr</b></div></label>
+            <label class="field"><span>Audience rating <small>(out of 10)</small></span><div class="input-wrap"><input id="rating" type="number" min="0" max="10" step="0.1" placeholder="7.5" required /><b>/ 10</b></div></label>
+            <label class="field"><span>Genre</span><select id="genre"><option value="general">Select genre</option><option>Action</option><option>Drama</option><option>Comedy</option><option>Thriller</option><option>Romance</option><option>Horror</option><option>Animation</option><option>Science Fiction</option><option>Other</option></select></label>
+          </div>
+          <div class="form-note"><span class="info-icon">i</span> Use the same currency and collection scope consistently. Worldwide gross is not the same as producer's net revenue.</div>
+          <button class="analyse-btn" type="submit"><span>Analyse movie</span><span class="btn-arrow">↗</span></button>
+        </form>
+        <div class="sample-row"><span>TRY A SAMPLE</span><button type="button" id="sample-btn">Load demo data ↗</button></div>
+      </div>
+
+      <div class="panel result-panel" id="result-panel">
+        <div class="panel-heading">
+          <div><div class="section-kicker">ANALYSIS OUTPUT</div><h2>Box office verdict</h2></div>
+          <span class="step-badge">02</span>
+        </div>
+        <div class="empty-state" id="empty-state">
+          <div class="empty-art"><div class="film-frame"><span>▶</span></div><i></i><i></i><i></i></div>
+          <h3>Your result will appear here</h3>
+          <p>Fill in the movie details and run the analysis to see its estimated performance.</p>
+        </div>
+        <div class="result-content hidden" id="result-content" aria-live="polite">
+          <div class="result-topline"><span id="result-movie">MOVIE TITLE</span><span id="result-genre">GENRE</span></div>
+          <div class="verdict-wrap"><div><div class="verdict-label">ESTIMATED VERDICT</div><div class="verdict" id="verdict">HIT</div><p class="verdict-caption" id="verdict-caption">Strong box-office performance</p></div><div class="score-ring" id="score-ring"><div><strong id="score">82</strong><small>/ 100</small></div></div></div>
+          <div class="metrics">
+            <div class="metric"><span>Collection / Budget</span><strong id="ratio">2.33x</strong></div>
+            <div class="metric"><span>Profit before costs*</span><strong id="surplus">+₹160 Cr</strong></div>
+            <div class="metric"><span>Audience rating</span><strong id="rating-output">7.5/10</strong></div>
+          </div>
+          <div class="bar-block"><div class="bar-label"><span>Performance score</span><b id="score-label">82%</b></div><div class="bar-track"><div class="bar-fill" id="score-bar"></div></div></div>
+          <div class="reason-box"><strong>Why this verdict?</strong><p id="reason">Collection is significantly higher than the production budget.</p></div>
+          <p class="disclaimer">*This is an educational estimate, not an official trade verdict. The simple model compares gross collection with production budget; it does not account for distributor share, taxes, marketing, theatre costs, streaming or music rights.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="method">
+      <div><div class="section-kicker">THE LOGIC</div><h2>How the estimate works</h2><p>A transparent, simplified rule-based model — no hidden prediction claims.</p></div>
+      <div class="method-cards">
+        <article><span>01</span><h3>Collection ratio</h3><p>Worldwide collection divided by production budget.</p></article>
+        <article><span>02</span><h3>Audience signal</h3><p>Audience rating adds context to the commercial result.</p></article>
+        <article><span>03</span><h3>Verdict bands</h3><p>Ratio bands produce a simple estimate: Flop, Average, Hit or Blockbuster.</p></article>
+      </div>
+    </section>
+    <footer><span>REELMETRIC <span class="brand-muted">/</span> MOVIE ANALYSIS</span><span>Built for learning • Results are estimates</span></footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
