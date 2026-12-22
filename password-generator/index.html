@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Generate strong passwords locally in your browser with VaultKey.">
+  <title>VaultKey — Password Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <nav class="topbar"><a class="brand" href="#"><span class="brand-icon">V</span><span>vault<span class="brand-light">key</span></span></a><span class="local-pill"><i></i> 100% LOCAL</span></nav>
+    <section class="hero"><div class="eyebrow"><span></span> PERSONAL SECURITY TOOL</div><h1>Your passwords.<br><em>Your control.</em></h1><p class="intro">Create strong, unpredictable passwords right here in your browser. Nothing is uploaded or stored.</p></section>
+    <section class="panel">
+      <div class="panel-head"><div><div class="label">GENERATED PASSWORD</div><div class="sub">Ready to use · Generated on this device</div></div><span class="shield">◆ PRIVATE</span></div>
+      <div class="output-wrap"><input id="password" aria-label="Generated password" readonly spellcheck="false" value="Click generate to begin"><button id="copy" class="copy-btn" title="Copy password" aria-label="Copy password">▢</button></div>
+      <div class="strength-row"><div class="strength-track"><span id="strengthBar"></span></div><span id="strengthText">—</span></div>
+      <button id="generate" class="generate-btn"><span>Generate password</span><b>↗</b></button>
+      <div class="settings">
+        <div class="settings-title"><span>CONFIGURATION</span><span id="lengthValue">20 CHARACTERS</span></div>
+        <div class="range-row"><label for="length">Password length</label><input id="length" type="range" min="8" max="64" value="20"></div>
+        <div class="checks">
+          <label><input id="upper" type="checkbox" checked><span class="fake-check"></span> Uppercase <small>A–Z</small></label>
+          <label><input id="lower" type="checkbox" checked><span class="fake-check"></span> Lowercase <small>a–z</small></label>
+          <label><input id="numbers" type="checkbox" checked><span class="fake-check"></span> Numbers <small>0–9</small></label>
+          <label><input id="symbols" type="checkbox" checked><span class="fake-check"></span> Symbols <small>!@#$</small></label>
+          <label class="wide"><input id="exclude" type="checkbox"><span class="fake-check"></span> Exclude similar characters <small>i, l, 1, L, o, 0, O</small></label>
+        </div>
+      </div>
+    </section>
+    <section class="note"><span class="note-icon">✓</span><div><strong>Privacy by design</strong><p>VaultKey uses your browser’s Web Crypto API. Passwords are generated on your device and are never transmitted to a server.</p></div></section>
+    <footer><span>VAULTKEY · SIMPLE SECURITY</span><span>Made for safer digital habits</span></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body></html>
